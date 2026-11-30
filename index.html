@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5">
-<title>HKPĐ Cấp Trường • Cổng thông tin trực tuyến</title>
+<title>HKPĐ THPT Cần Đăng • Năm học 2026 - 2027</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
 :root{
@@ -59,8 +59,8 @@ header{
   gap:6px;
 }
 .brand-sub{
-  font-size:11px;
-  opacity:0.9;
+  font-size:11.5px;
+  opacity:0.92;
   margin-top:2px;
 }
 nav{
@@ -126,6 +126,16 @@ nav button.active{
   margin:0;
   color:var(--muted);
   font-size:13.5px;
+}
+.school-tag{
+  display:inline-block;
+  margin-top:8px;
+  font-size:12.5px;
+  font-weight:700;
+  color:var(--primary);
+  background:#eaf2ff;
+  padding:4px 10px;
+  border-radius:6px;
 }
 h2{
   margin:0 0 12px;
@@ -261,8 +271,8 @@ footer{
 <header>
   <div class="header-inner">
     <div class="brand">
-      <div class="brand-title">🏆 HKPĐ CẤP TRƯỜNG</div>
-      <div class="brand-sub">Cổng thông tin trực tuyến</div>
+      <div class="brand-title">🏆 HKPĐ TRƯỜNG THPT CẦN ĐĂNG</div>
+      <div class="brand-sub">Cổng thông tin trực tuyến • Năm học 2026 - 2027</div>
     </div>
     <nav>
       <button onclick="showTab('home')" id="tab-home" class="active">Trang chủ</button>
@@ -281,8 +291,9 @@ footer{
   <!-- TRANG CHỦ -->
   <section id="sec-home">
     <div class="banner-box">
-      <h1>🏆 HỘI KHỎE PHÙ ĐỔNG CẤP TRƯỜNG</h1>
+      <h1>🏆 HỘI KHỎE PHÙ ĐỔNG - TRƯỜNG THPT CẦN ĐĂNG</h1>
       <p>Cập nhật lịch thi đấu, kết quả, sơ đồ vòng đấu và bảng tổng sắp huy chương trực tuyến.</p>
+      <div class="school-tag">🏫 Trường THPT Cần Đăng • Năm học 2026 - 2027</div>
     </div>
     <div class="grid-4">
       <div class="card stat">Tổng số trận<strong id="st-total">0</strong></div>
@@ -301,6 +312,7 @@ footer{
     <div class="banner-box">
       <h1>📅 Lịch thi đấu &amp; Kết quả</h1>
       <p>Tra cứu các trận đấu theo môn và trạng thái.</p>
+      <div class="school-tag">🏫 Trường THPT Cần Đăng • Năm học 2026 - 2027</div>
     </div>
     <div class="card">
       <div class="grid-2">
@@ -327,6 +339,7 @@ footer{
     <div class="banner-box">
       <h1>🌳 Sơ đồ vòng đấu</h1>
       <p>Hiển thị các cặp đấu và tự động đẩy đội thắng vào vòng tiếp theo khi có kết quả.</p>
+      <div class="school-tag">🏫 Trường THPT Cần Đăng • Năm học 2026 - 2027</div>
     </div>
     <div class="card">
       <label for="f-bracket">Chọn môn thi đấu</label>
@@ -340,6 +353,7 @@ footer{
     <div class="banner-box">
       <h1>🔴 Trận đấu đang diễn ra (Live)</h1>
       <p>Danh sách các trận đang được cập nhật tỷ số trực tiếp.</p>
+      <div class="school-tag">🏫 Trường THPT Cần Đăng • Năm học 2026 - 2027</div>
     </div>
     <div id="live-wrap"></div>
   </section>
@@ -349,6 +363,7 @@ footer{
     <div class="banner-box">
       <h1>📸 Hình ảnh hoạt động</h1>
       <p>Khoảnh khắc thi đấu của các vận động viên.</p>
+      <div class="school-tag">🏫 Trường THPT Cần Đăng • Năm học 2026 - 2027</div>
     </div>
     <div class="card">
       <div id="gallery-wrap" class="grid-3"></div>
@@ -360,6 +375,7 @@ footer{
     <div class="banner-box">
       <h1>🏅 Bảng tổng sắp huy chương</h1>
       <p>Xếp hạng theo số huy chương Vàng, Bạc, Đồng.</p>
+      <div class="school-tag">🏫 Trường THPT Cần Đăng • Năm học 2026 - 2027</div>
     </div>
     <div class="card">
       <div id="medal-wrap"></div>
@@ -371,6 +387,7 @@ footer{
     <div class="banner-box">
       <h1>📰 Tin tức &amp; Thông báo HKPĐ</h1>
       <p>Các thông báo mới nhất từ Ban tổ chức.</p>
+      <div class="school-tag">🏫 Trường THPT Cần Đăng • Năm học 2026 - 2027</div>
     </div>
     <div class="card">
       <div id="news-wrap"></div>
@@ -382,6 +399,7 @@ footer{
     <div class="banner-box">
       <h1>⚙ Ban tổ chức</h1>
       <p>Đăng nhập quản trị để cập nhật dữ liệu giải đấu.</p>
+      <div class="school-tag">🏫 Trường THPT Cần Đăng • Năm học 2026 - 2027</div>
     </div>
 
     <div id="login-box" class="card">
@@ -431,15 +449,14 @@ footer{
   </section>
 </main>
 
-<footer>HKPĐ Cấp trường • Dữ liệu cập nhật trực tuyến</footer>
+<footer>HKPĐ Trường THPT Cần Đăng • Năm học 2026 - 2027 • Dữ liệu cập nhật trực tuyến</footer>
 
 <script>
 const ADMIN_USER = 'admin';
 const ADMIN_PASS = '123456';
 const SESSION_KEY = 'hkpd_auth_ok_v1';
-const DATA_KEY = 'hkpd_data_v100';
+const DATA_KEY = 'hkpd_data_v101';
 
-// Cấu hình JSONBin tùy chọn (để trống nếu muốn chạy hoàn toàn cục bộ không lỗi mạng)
 const CLOUD_BIN_ID = '';
 const CLOUD_API_KEY = '';
 
@@ -456,12 +473,12 @@ const DEFAULT_DATA = {
     '12A4': { gold: 0, silver: 1, bronze: 0 }
   },
   gallery: [
-    { title: 'Khai mạc Hội khỏe Phù Đổng cấp trường', url: 'https://images.unsplash.com/photo-1546519638-68e109498ffc?w=600&auto=format&fit=crop' },
+    { title: 'Khai mạc Hội khỏe Phù Đổng - Trường THPT Cần Đăng', url: 'https://images.unsplash.com/photo-1546519638-68e109498ffc?w=600&auto=format&fit=crop' },
     { title: 'Thi đấu cầu lông các nội dung đơn và đôi', url: 'https://images.unsplash.com/photo-1626224583764-f87db24ac4ea?w=600&auto=format&fit=crop' },
     { title: 'Tinh thần thể thao đoàn kết - trung thực', url: 'https://images.unsplash.com/photo-1461896836934-ffe607ba8211?w=600&auto=format&fit=crop' }
   ],
   news: [
-    { title: 'Thông báo lịch thi đấu vòng loại các môn cầu lông', date: '30/11/2026', body: 'Các vận động viên có mặt tại khu vực thi đấu trước giờ khai mạc 15 phút để điểm danh.' }
+    { title: 'Thông báo lịch thi đấu vòng loại các môn cầu lông', date: '30/11/2026', body: 'Các vận động viên Trường THPT Cần Đăng có mặt tại khu vực thi đấu trước giờ khai mạc 15 phút để điểm danh.' }
   ]
 };
 
