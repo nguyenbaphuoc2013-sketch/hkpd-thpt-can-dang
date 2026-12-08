@@ -140,6 +140,7 @@ nav button.active{
 h2{margin:0 0 12px;font-size:18px;color:#111827}
 h3{margin:0 0 10px;font-size:16px;color:#111827}
 .muted{color:var(--muted);font-size:13px}
+.pending-slot{color:#94a3b8;font-style:italic;font-weight:600}
 .hidden{display:none!important}
 .grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
 .grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
@@ -213,7 +214,7 @@ input:focus,select:focus,textarea:focus{
 .badge.done{background:#dcfce7;color:#15803d}
 .bracket-wrap{overflow-x:auto;padding:8px 0}
 .bracket{display:flex;gap:24px;min-width:max-content;align-items:flex-start}
-.round-col{min-width:268px;background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:12px}
+.round-col{min-width:270px;background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:12px}
 .round-head{
   text-align:center;
   font-size:12px;
@@ -290,7 +291,7 @@ footer{
       <button onclick="showTab('gallery')" id="tab-gallery">Hình ảnh</button>
       <button onclick="showTab('medals')" id="tab-medals">Huy chương</button>
       <button onclick="showTab('news')" id="tab-news">Tin HKPĐ</button>
-      <button onclick="showTab('admin')" id="tab-admin">⚙ Quản trị</button>
+      <button onclick="showTab('admin')" id="tab-admin" class="hidden">⚙ Quản trị</button>
     </nav>
   </div>
 </header>
@@ -346,7 +347,7 @@ footer{
   <section id="sec-bracket" class="hidden">
     <div class="banner-box">
       <h1>🌳 Sơ đồ vòng đấu</h1>
-      <p>Hiển thị các cặp đấu và tự động đẩy đội thắng vào vòng tiếp theo khi có kết quả.</p>
+      <p>Hiển thị các cặp đấu theo sơ đồ nhánh và tự động điền tên đội thắng vòng ngoài vào vòng tiếp theo.</p>
       <div class="school-tag school-badge-text">🏫 Trường THPT Cần Đăng • Năm học 2026 - 2027</div>
     </div>
     <div class="card">
@@ -406,7 +407,7 @@ footer{
   <section id="sec-admin" class="hidden">
     <div class="banner-box">
       <h1>⚙ Ban tổ chức</h1>
-      <p>Đăng nhập quản trị để cập nhật dữ liệu giải đấu.</p>
+      <p>Cập nhật dữ liệu giải đấu, sơ đồ trận đấu, huy chương, hình ảnh và tin tức.</p>
       <div class="school-tag school-badge-text">🏫 Trường THPT Cần Đăng • Năm học 2026 - 2027</div>
     </div>
 
@@ -435,7 +436,8 @@ footer{
       </div>
 
       <div class="card">
-        <h3>📂 Nhập dữ liệu từ file Excel (.xlsx / .xls)</h3>
+        <h3>📂 Nhập sơ đồ thi đấu từ file Excel (.xlsx / .xls)</h3>
+        <p class="muted">Tự động nhận diện các nhánh chữ U, thứ tự trận và liên kết đội thắng vào vòng sau.</p>
         <input type="file" id="excel-input" accept=".xlsx,.xls">
         <button class="btn ok" onclick="importExcel()">Nạp file Excel</button>
         <button class="btn warn" onclick="resetDemoData()">Khôi phục dữ liệu mẫu</button>
@@ -491,10 +493,8 @@ footer{
 const ADMIN_USER = 'admin';
 const ADMIN_PASS = '123456';
 const SESSION_KEY = 'hkpd_auth_ok_v1';
-const DATA_KEY = 'hkpd_data_v103';
-
-const CLOUD_BIN_ID = '';
-const CLOUD_API_KEY = '';
+const ADMIN_VIS_KEY = 'hkpd_admin_vis_v1';
+const DATA_KEY = 'hkpd_data_v104';
 
 const DEFAULT_DATA = {
   meta: {
@@ -504,9 +504,9 @@ const DEFAULT_DATA = {
   matches: [
     { code: 'CL_NAM_M1', num: 1, label: 'Trận 1', sport: 'Cầu lông đơn nam', round: 'Vòng 1', teamA: 'Nguyễn Nhựt Minh 12A3', teamB: 'Võ Hữu Thành 12A2', feedA: null, feedB: null, scoreA: 0, scoreB: 0, status: 'upcoming' },
     { code: 'CL_NAM_M2', num: 2, label: 'Trận 2', sport: 'Cầu lông đơn nam', round: 'Vòng 1', teamA: 'Huỳnh Thái Phong 10A7', teamB: 'Phạm Thái Toàn 11A7', feedA: null, feedB: null, scoreA: 0, scoreB: 0, status: 'upcoming' },
-    { code: 'CL_NAM_M3', num: 3, label: 'Trận 3', sport: 'Cầu lông đơn nam', round: 'Vòng 2', teamA: 'Phạm Minh Phúc 12A4', teamB: 'Thắng Trận 1', feedA: null, feedB: 'CL_NAM_M1', scoreA: 0, scoreB: 0, status: 'upcoming' },
+    { code: 'CL_NAM_M3', num: 3, label: 'Trận 3', sport: 'Cầu lông đơn nam', round: 'Vòng 2', teamA: 'Phạm Minh Phúc 12A4', teamB: '', feedA: null, feedB: 'CL_NAM_M1', scoreA: 0, scoreB: 0, status: 'upcoming' },
     { code: 'CL_NAM_M4', num: 4, label: 'Trận 4', sport: 'Cầu lông đơn nam', round: 'Vòng 2', teamA: 'Trần Hoàng Duy 11A5', teamB: 'Trần Thái Bảo 12A1', feedA: null, feedB: null, scoreA: 0, scoreB: 0, status: 'upcoming' },
-    { code: 'CL_NAM_M5', num: 5, label: 'Trận 5', sport: 'Cầu lông đơn nam', round: 'Chung kết', teamA: 'Thắng Trận 3', teamB: 'Thắng Trận 4', feedA: 'CL_NAM_M3', feedB: 'CL_NAM_M4', scoreA: 0, scoreB: 0, status: 'upcoming' }
+    { code: 'CL_NAM_M5', num: 5, label: 'Trận 5', sport: 'Cầu lông đơn nam', round: 'Chung kết', teamA: '', teamB: '', feedA: 'CL_NAM_M3', feedB: 'CL_NAM_M4', scoreA: 0, scoreB: 0, status: 'upcoming' }
   ],
   medals: {
     '12A2': { gold: 1, silver: 0, bronze: 1 },
@@ -521,6 +521,32 @@ const DEFAULT_DATA = {
     { id: 1, title: 'Thông báo lịch thi đấu vòng loại các môn cầu lông', date: '30/11/2026', body: 'Các vận động viên Trường THPT Cần Đăng có mặt tại khu vực thi đấu trước giờ khai mạc 15 phút để điểm danh.' }
   ]
 };
+
+function isAdminModeAllowed() {
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('admin') === '1' || window.location.hash === '#admin') {
+    sessionStorage.setItem(ADMIN_VIS_KEY, '1');
+    return true;
+  }
+  return sessionStorage.getItem(ADMIN_VIS_KEY) === '1' || sessionStorage.getItem(SESSION_KEY) === '1';
+}
+
+function applyAdminVisibility() {
+  const allowed = isAdminModeAllowed();
+  const btn = document.getElementById('tab-admin');
+  btn.classList.toggle('hidden', !allowed);
+  if (!allowed && !document.getElementById('sec-admin').classList.contains('hidden')) {
+    showTab('home');
+  }
+}
+
+document.addEventListener('keydown', function(e) {
+  if (e.ctrlKey && e.altKey && e.key.toLowerCase() === 'a') {
+    sessionStorage.setItem(ADMIN_VIS_KEY, '1');
+    applyAdminVisibility();
+    showTab('admin');
+  }
+});
 
 let state = loadLocal();
 
@@ -544,22 +570,11 @@ function loadLocal() {
   return JSON.parse(JSON.stringify(DEFAULT_DATA));
 }
 
-async function saveState() {
+function saveState() {
   try {
     localStorage.setItem(DATA_KEY, JSON.stringify(state));
   } catch (e) {
     alert('Bộ nhớ trình duyệt đầy (thường do ảnh tải lên quá lớn). Hãy dùng link ảnh hoặc ảnh dung lượng nhỏ hơn.');
-  }
-  if (CLOUD_BIN_ID && CLOUD_API_KEY) {
-    try {
-      await fetch(`https://api.jsonbin.io/v3/b/${CLOUD_BIN_ID}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json', 'X-Master-Key': CLOUD_API_KEY },
-        body: JSON.stringify(state)
-      });
-    } catch (e) {
-      console.warn('Đồng bộ đám mây bỏ qua:', e);
-    }
   }
 }
 
@@ -588,6 +603,9 @@ function saveSchoolConfig() {
 }
 
 function showTab(tab) {
+  if (tab === 'admin' && !isAdminModeAllowed()) {
+    tab = 'home';
+  }
   document.querySelectorAll('main > section').forEach(s => s.classList.add('hidden'));
   document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
   document.getElementById('sec-' + tab).classList.remove('hidden');
@@ -595,35 +613,71 @@ function showTab(tab) {
   renderAll();
 }
 
-function getTeamName(match, side, visited = new Set()) {
-  if (!match) return '';
-  const fallback = side === 'A' ? match.teamA : match.teamB;
-  if (visited.has(match.code)) return fallback;
+function isPlaceholderWinnerLabel(name) {
+  if (!name) return true;
+  return /^(thắng\s*trận|đội\s*thắng|nhánh\s*[ab])/i.test(String(name).trim());
+}
+
+function getTeamInfo(match, side, visited = new Set()) {
+  if (!match) return { name: '', pending: false };
+  const rawFallback = side === 'A' ? (match.teamA || '') : (match.teamB || '');
+  const fallback = isPlaceholderWinnerLabel(rawFallback) ? '' : rawFallback;
+
+  if (visited.has(match.code)) {
+    return { name: fallback, pending: !fallback };
+  }
   visited.add(match.code);
 
   const feedCode = side === 'A' ? match.feedA : match.feedB;
   if (feedCode) {
-    const prev = state.matches.find(x => x.code === feedCode);
+    const prev = state.matches.find(x => x.code === feedCode && x.sport === match.sport) || state.matches.find(x => x.code === feedCode);
     if (prev && prev.status === 'done') {
-      const pA = getTeamName(prev, 'A', new Set(visited));
-      const pB = getTeamName(prev, 'B', new Set(visited));
-      if (Number(prev.scoreA) > Number(prev.scoreB) && pA) return pA;
-      if (Number(prev.scoreB) > Number(prev.scoreA) && pB) return pB;
+      const pA = getTeamInfo(prev, 'A', new Set(visited));
+      const pB = getTeamInfo(prev, 'B', new Set(visited));
+      const sA = Number(prev.scoreA);
+      const sB = Number(prev.scoreB);
+      if (sA > sB && pA.name) return { name: pA.name, pending: false };
+      if (sB > sA && pB.name) return { name: pB.name, pending: false };
     }
+    if (fallback) return { name: fallback, pending: false };
+    return { name: 'Chờ kết quả vòng ngoài', pending: true };
   }
-  return fallback;
+
+  return { name: fallback, pending: !fallback };
+}
+
+function getTeamName(match, side) {
+  return getTeamInfo(match, side).name;
+}
+
+function renderTeamHtml(match, side, extraClass = '') {
+  const info = getTeamInfo(match, side);
+  if (info.pending || !info.name) {
+    return `<span class="pending-slot ${extraClass}">Chờ kết quả vòng ngoài</span>`;
+  }
+  return `<span class="${extraClass}">${esc(info.name)}</span>`;
 }
 
 function getWinner(match) {
   if (!match || match.status !== 'done') return null;
   const a = getTeamName(match, 'A');
   const b = getTeamName(match, 'B');
-  if (Number(match.scoreA) > Number(match.scoreB)) return a;
-  if (Number(match.scoreB) > Number(match.scoreA)) return b;
+  if (Number(match.scoreA) > Number(match.scoreB) && a) return a;
+  if (Number(match.scoreB) > Number(match.scoreA) && b) return b;
   return null;
 }
 
+function getSortedMatches() {
+  return [...state.matches].sort((a, b) => {
+    const na = Number(a.num || 0);
+    const nb = Number(b.num || 0);
+    if (na && nb && na !== nb) return na - nb;
+    return 0;
+  });
+}
+
 function renderAll() {
+  applyAdminVisibility();
   renderMeta();
   renderHome();
   renderFilters();
@@ -665,7 +719,7 @@ function renderFilters() {
 function renderSchedule() {
   const sp = document.getElementById('f-sport').value;
   const st = document.getElementById('f-status').value;
-  const list = state.matches.filter(m => (!sp || m.sport === sp) && (!st || m.status === st));
+  const list = getSortedMatches().filter(m => (!sp || m.sport === sp) && (!st || m.status === st));
   if (!list.length) {
     document.getElementById('schedule-wrap').innerHTML = '<div class="card"><p class="muted">Không có trận đấu phù hợp.</p></div>';
     return;
@@ -679,17 +733,15 @@ function renderSchedule() {
   for (const [sport, arr] of Object.entries(grouped)) {
     html += `<div class="card"><h2>${esc(sport)}</h2>`;
     arr.forEach(m => {
-      const a = getTeamName(m, 'A');
-      const b = getTeamName(m, 'B');
       const badge = m.status === 'live'
         ? '<span class="badge live">Đang đấu</span>'
         : (m.status === 'done' ? '<span class="badge done">Đã xong</span>' : '<span class="badge">Sắp đấu</span>');
       const scoreText = m.status === 'upcoming' ? 'VS' : `${m.scoreA} - ${m.scoreB}`;
       html += `
         <div class="match-row">
-          <div class="team-name">${esc(a)}</div>
+          <div class="team-name">${renderTeamHtml(m, 'A')}</div>
           <div class="score-box">${scoreText}<div class="score-sub">${esc(m.label)} • ${badge}</div></div>
-          <div class="team-name">${esc(b)}</div>
+          <div class="team-name">${renderTeamHtml(m, 'B')}</div>
         </div>`;
     });
     html += '</div>';
@@ -699,7 +751,7 @@ function renderSchedule() {
 
 function renderBracket() {
   const sp = document.getElementById('f-bracket').value;
-  const items = state.matches.filter(m => m.sport === sp);
+  const items = getSortedMatches().filter(m => m.sport === sp);
   if (!items.length) {
     document.getElementById('bracket-wrap').innerHTML = '<p class="muted">Chưa có sơ đồ vòng đấu.</p>';
     return;
@@ -720,8 +772,8 @@ function renderBracket() {
       html += `
         <div class="b-match">
           <div class="b-title"><span>${esc(m.label)}</span><span>${m.status === 'done' ? 'Xong' : (m.status === 'live' ? 'Live' : 'Chờ')}</span></div>
-          <div class="b-team"><span class="${win === a ? 'win' : ''}">${esc(a)}</span><strong>${m.status === 'upcoming' ? '-' : m.scoreA}</strong></div>
-          <div class="b-team"><span class="${win === b ? 'win' : ''}">${esc(b)}</span><strong>${m.status === 'upcoming' ? '-' : m.scoreB}</strong></div>
+          <div class="b-team">${renderTeamHtml(m, 'A', win && a && win === a ? 'win' : '')}<strong>${m.status === 'upcoming' ? '-' : m.scoreA}</strong></div>
+          <div class="b-team">${renderTeamHtml(m, 'B', win && b && win === b ? 'win' : '')}<strong>${m.status === 'upcoming' ? '-' : m.scoreB}</strong></div>
         </div>`;
     });
     html += '</div>';
@@ -731,16 +783,16 @@ function renderBracket() {
 }
 
 function renderLive() {
-  const liveMatches = state.matches.filter(m => m.status === 'live');
+  const liveMatches = getSortedMatches().filter(m => m.status === 'live');
   if (!liveMatches.length) {
     document.getElementById('live-wrap').innerHTML = '<div class="card"><p class="muted">Hiện chưa có trận nào ở trạng thái Đang đấu (Live).</p></div>';
     return;
   }
   document.getElementById('live-wrap').innerHTML = '<div class="card">' + liveMatches.map(m => `
     <div class="match-row">
-      <div class="team-name">${esc(getTeamName(m, 'A'))}</div>
+      <div class="team-name">${renderTeamHtml(m, 'A')}</div>
       <div class="score-box">${m.scoreA} - ${m.scoreB}<div class="score-sub">${esc(m.sport)} • <span class="badge live">LIVE</span></div></div>
-      <div class="team-name">${esc(getTeamName(m, 'B'))}</div>
+      <div class="team-name">${renderTeamHtml(m, 'B')}</div>
     </div>
   `).join('') + '</div>';
 }
@@ -798,6 +850,7 @@ function doLogin() {
   const err = document.getElementById('login-err');
   if (u === ADMIN_USER && p === ADMIN_PASS) {
     sessionStorage.setItem(SESSION_KEY, '1');
+    sessionStorage.setItem(ADMIN_VIS_KEY, '1');
     err.textContent = '';
     renderAdminState();
   } else {
@@ -821,22 +874,25 @@ function renderAdminState() {
   if (document.activeElement !== cfgSchool) cfgSchool.value = state.meta.schoolName || '';
   if (document.activeElement !== cfgYear) cfgYear.value = state.meta.schoolYear || '';
 
-  document.getElementById('admin-matches').innerHTML = state.matches.map(m => `
-    <div class="admin-box">
-      <div style="font-weight:700;color:var(--primary);margin-bottom:6px">${esc(m.sport)} • ${esc(m.label)} (${esc(m.round)})</div>
-      <div class="grid-2">
-        <div><label>${esc(getTeamName(m, 'A'))}</label><input type="number" id="scA-${esc(m.code)}" value="${m.scoreA}"></div>
-        <div><label>${esc(getTeamName(m, 'B'))}</label><input type="number" id="scB-${esc(m.code)}" value="${m.scoreB}"></div>
-      </div>
-      <label>Trạng thái</label>
-      <select id="st-${esc(m.code)}">
-        <option value="upcoming" ${m.status === 'upcoming' ? 'selected' : ''}>Sắp đấu</option>
-        <option value="live" ${m.status === 'live' ? 'selected' : ''}>Đang đấu (Live)</option>
-        <option value="done" ${m.status === 'done' ? 'selected' : ''}>Đã kết thúc</option>
-      </select>
-      <button class="btn ok" onclick="saveMatchScore('${esc(m.code)}')">Lưu kết quả</button>
-    </div>
-  `).join('');
+  document.getElementById('admin-matches').innerHTML = getSortedMatches().map(m => {
+    const labelA = getTeamName(m, 'A') || 'Đội A (chờ kết quả vòng ngoài)';
+    const labelB = getTeamName(m, 'B') || 'Đội B (chờ kết quả vòng ngoài)';
+    return `
+      <div class="admin-box">
+        <div style="font-weight:700;color:var(--primary);margin-bottom:6px">${esc(m.sport)} • ${esc(m.label)} (${esc(m.round)})</div>
+        <div class="grid-2">
+          <div><label>${esc(labelA)}</label><input type="number" id="scA-${esc(m.code)}" value="${m.scoreA}"></div>
+          <div><label>${esc(labelB)}</label><input type="number" id="scB-${esc(m.code)}" value="${m.scoreB}"></div>
+        </div>
+        <label>Trạng thái</label>
+        <select id="st-${esc(m.code)}">
+          <option value="upcoming" ${m.status === 'upcoming' ? 'selected' : ''}>Sắp đấu</option>
+          <option value="live" ${m.status === 'live' ? 'selected' : ''}>Đang đấu (Live)</option>
+          <option value="done" ${m.status === 'done' ? 'selected' : ''}>Đã kết thúc</option>
+        </select>
+        <button class="btn ok" onclick="saveMatchScore('${esc(m.code)}')">Lưu kết quả</button>
+      </div>`;
+  }).join('');
 
   document.getElementById('admin-medals').innerHTML = buildMedalTableHtml(true);
 
@@ -873,7 +929,7 @@ function saveMatchScore(code) {
   m.status = document.getElementById('st-' + code).value;
   saveState();
   renderAll();
-  alert('Đã lưu kết quả trận đấu!');
+  alert('Đã lưu kết quả trận đấu và cập nhật tên đội thắng vào vòng sau!');
 }
 
 function saveMedal() {
@@ -957,10 +1013,36 @@ function resetDemoData() {
   alert('Đã khôi phục dữ liệu mẫu.');
 }
 
-function parseMatchFeedNumber(text) {
-  if (!text) return null;
-  const m = String(text).trim().match(/thắng\s*trận\s*(\d+)/i);
-  return m ? parseInt(m[1], 10) : null;
+function hasBorderSide(cell, side) {
+  if (!cell || !cell.s || !cell.s.border || !cell.s.border[side]) return false;
+  return Boolean(cell.s.border[side].style);
+}
+
+function getCellText(ws, r, c) {
+  const addr = XLSX.utils.encode_cell({ r, c });
+  const cell = ws[addr];
+  if (!cell || cell.v == null) return '';
+  return String(cell.v).replace(/\s+/g, ' ').trim();
+}
+
+function getCellObj(ws, r, c) {
+  const addr = XLSX.utils.encode_cell({ r, c });
+  return ws[addr] || null;
+}
+
+function findNearestCompetitor(ws, rStart, cStart, dir, maxRows) {
+  // Tìm tên VĐV / đội ở cột 1 (cột B trong Excel) gần dòng rStart theo hướng dir (-1 đi lên, +1 đi xuống)
+  let r = rStart;
+  let steps = 0;
+  while (r >= 0 && r <= maxRows && steps < 12) {
+    const valB = getCellText(ws, r, 1);
+    if (valB && !/trận\s*\d+/i.test(valB) && !/chung\s*kết/i.test(valB) && !/tranh\s*hạng/i.test(valB) && !/hạng\s*(i|ii|iii)/i.test(valB)) {
+      return valB;
+    }
+    r += dir;
+    steps++;
+  }
+  return '';
 }
 
 function importExcel() {
@@ -969,60 +1051,180 @@ function importExcel() {
   const reader = new FileReader();
   reader.onload = function(e) {
     try {
-      const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
+      const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array', cellStyles: true });
       const parsed = [];
+
       wb.SheetNames.forEach((sheetName, sIdx) => {
-        const matrix = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { header: 1 });
-        const found = [];
-        matrix.forEach((row, r) => {
-          if (!row) return;
-          row.forEach((cell, c) => {
-            if (cell == null) return;
-            const m = String(cell).trim().match(/trận\s*(\d+)/i);
-            if (m) found.push({ num: parseInt(m[1], 10), r, c });
-          });
-        });
-        found.sort((a, b) => a.num - b.num);
+        const ws = wb.Sheets[sheetName];
+        if (!ws || !ws['!ref']) return;
+        const range = XLSX.utils.decode_range(ws['!ref']);
+        const maxR = range.e.r;
+        const maxC = range.e.c;
 
+        // Lấy tên môn nếu có ở dòng 2 (index 1), nếu không dùng tên sheet
+        const titleRow2 = getCellText(ws, 1, 0);
+        const sportName = titleRow2 && /môn/i.test(titleRow2)
+          ? titleRow2.replace(/^môn\s*/i, '').trim()
+          : sheetName;
+
+        // 1. Tìm tất cả ô "Trận X"
+        const matchCells = [];
+        for (let r = 0; r <= maxR; r++) {
+          for (let c = 0; c <= maxC; c++) {
+            const txt = getCellText(ws, r, c);
+            const m = txt.match(/trận\s*(\d+)/i);
+            if (m) {
+              matchCells.push({
+                num: parseInt(m[1], 10),
+                r,
+                c,
+                raw: txt
+              });
+            }
+          }
+        }
+        matchCells.sort((a, b) => a.num - b.num);
+
+        // 2. Nhận diện các khung chữ U nằm nghiêng (mở sang phải)
+        // Một chữ U ở cột uc có đường viền phải (right) từ rTop đến rBot,
+        // đường viền trên (top) ở rTop và đường viền dưới (bottom) ở rBot
+        const uBrackets = [];
+        for (let uc = 1; uc <= maxC; uc++) {
+          let r = 0;
+          while (r <= maxR) {
+            const cell = getCellObj(ws, r, uc);
+            if (hasBorderSide(cell, 'right')) {
+              const startR = r;
+              while (r <= maxR && hasBorderSide(getCellObj(ws, r, uc), 'right')) {
+                r++;
+              }
+              const endR = r - 1;
+              const topCell = getCellObj(ws, startR, uc);
+              const prevTopCell = startR > 0 ? getCellObj(ws, startR - 1, uc) : null;
+              const botCell = getCellObj(ws, endR, uc);
+              const nextBotCell = endR < maxR ? getCellObj(ws, endR + 1, uc) : null;
+
+              const topR = hasBorderSide(topCell, 'top') ? startR : (hasBorderSide(prevTopCell, 'top') ? startR - 1 : null);
+              const botR = hasBorderSide(botCell, 'bottom') ? endR : (hasBorderSide(nextBotCell, 'bottom') ? endR + 1 : null);
+
+              if (topR !== null && botR !== null && botR > topR) {
+                // Tìm đường ngang đi ra ở cột uc+1 giữa topR và botR
+                let exitR = Math.round((topR + botR) / 2);
+                for (let rr = topR; rr <= botR; rr++) {
+                  const nextC = getCellObj(ws, rr, uc + 1);
+                  if (hasBorderSide(nextC, 'top') || hasBorderSide(nextC, 'bottom')) {
+                    exitR = rr;
+                    break;
+                  }
+                }
+                uBrackets.push({ uc, topR, botR, exitR });
+              }
+            } else {
+              r++;
+            }
+          }
+        }
+
+        // Gán mỗi ô "Trận X" với chữ U tương ứng gần nhất
         const numToCode = {};
-        found.forEach((f, idx) => {
-          numToCode[f.num] = `S${sIdx}_M${f.num}_${idx}`;
+        const matchWithU = matchCells.map((mc, idx) => {
+          const code = `S${sIdx}_M${mc.num}_${idx}`;
+          numToCode[mc.num] = code;
+
+          // Tìm chữ U gần vị trí (mc.r, mc.c) nhất
+          let bestU = null;
+          let bestDist = Infinity;
+          uBrackets.forEach(u => {
+            if (u.uc <= mc.c + 1 && u.uc >= mc.c - 1) {
+              const dist = Math.abs(u.exitR - mc.r) + Math.abs(u.uc - mc.c) * 2;
+              if (dist < bestDist) {
+                bestDist = dist;
+                bestU = u;
+              }
+            }
+          });
+          return { ...mc, code, u: bestU };
         });
 
-        found.forEach((f, idx) => {
-          const prevCell = (matrix[f.r - 1] && (matrix[f.r - 1][1] ?? matrix[f.r - 1][0])) || '';
-          const nextCell = (matrix[f.r + 1] && (matrix[f.r + 1][1] ?? matrix[f.r + 1][0])) || '';
-          const pStr = String(prevCell).trim();
-          const nStr = String(nextCell).trim();
+        // Xác định vòng đấu dựa theo cột của chữ U hoặc cột của ô Trận
+        const uCols = [...new Set(matchWithU.map(x => x.u ? x.u.uc : x.c))].sort((a, b) => a - b);
+        const totalRounds = uCols.length;
 
-          const feedNumA = parseMatchFeedNumber(pStr);
-          const feedNumB = parseMatchFeedNumber(nStr);
+        function getRoundLabel(colVal, isFinal) {
+          if (isFinal) return 'Chung kết';
+          const idx = uCols.indexOf(colVal);
+          if (idx === 0) return 'Vòng 1';
+          if (idx === totalRounds - 1 && totalRounds > 1) return 'Bán kết';
+          return `Vòng ${idx + 1}`;
+        }
 
-          const teamA = (!/trận/i.test(pStr) && pStr.length >= 2) ? pStr : (feedNumA ? `Thắng Trận ${feedNumA}` : `Nhánh A - Trận ${f.num}`);
-          const teamB = (!/trận/i.test(nStr) && nStr.length >= 2) ? nStr : (feedNumB ? `Thắng Trận ${feedNumB}` : `Nhánh B - Trận ${f.num}`);
+        // Tìm nguồn đầu vào cho một nhánh tại dòng rBranch và cột cBranch
+        function resolveBranchSource(rBranch, cBranch, currentNum) {
+          // 1) Kiểm tra xem có chữ U nào kết thúc (exitR) gần dòng rBranch ở cột trước đó không
+          let feedingMatch = null;
+          let minDiff = Infinity;
+          matchWithU.forEach(other => {
+            if (other.num === currentNum || !other.u) return;
+            if (other.u.uc < cBranch) {
+              const diff = Math.abs(other.u.exitR - rBranch);
+              if (diff <= 2 && diff < minDiff) {
+                minDiff = diff;
+                feedingMatch = other;
+              }
+            }
+          });
+          if (feedingMatch) {
+            return { team: '', feedCode: feedingMatch.code };
+          }
 
-          const round = f.c <= 1 ? 'Vòng 1' : (f.c <= 3 ? 'Vòng 2' : (idx === found.length - 1 ? 'Chung kết' : 'Vòng trong'));
+          // 2) Nếu không nối từ chữ U trước đó, kiểm tra xem có VĐV/đội nối thẳng vào cột này không
+          const directTeam = findNearestCompetitor(ws, rBranch, cBranch, rBranch < maxR / 2 ? -1 : 1, maxR);
+          if (directTeam) {
+            return { team: directTeam, feedCode: null };
+          }
+
+          return { team: '', feedCode: null };
+        }
+
+        matchWithU.forEach((mc, idx) => {
+          const isFinal = idx === matchWithU.length - 1 || /chung\s*kết/i.test(getCellText(ws, mc.r, mc.c + 1));
+          const refCol = mc.u ? mc.u.uc : mc.c;
+          const round = getRoundLabel(refCol, isFinal);
+
+          let srcA = { team: '', feedCode: null };
+          let srcB = { team: '', feedCode: null };
+
+          if (mc.u) {
+            // Nhánh trên của chữ U ở topR, nhánh dưới của chữ U ở botR
+            srcA = resolveBranchSource(mc.u.topR, mc.u.uc, mc.num);
+            srcB = resolveBranchSource(mc.u.botR, mc.u.uc, mc.num);
+          } else {
+            srcA = resolveBranchSource(mc.r - 1, mc.c, mc.num);
+            srcB = resolveBranchSource(mc.r + 1, mc.c, mc.num);
+          }
+
           parsed.push({
-            code: numToCode[f.num],
-            num: f.num,
-            label: `Trận ${f.num}`,
-            sport: sheetName,
+            code: mc.code,
+            num: mc.num,
+            label: `Trận ${mc.num}`,
+            sport: sportName,
             round,
-            teamA,
-            teamB,
-            feedA: feedNumA ? (numToCode[feedNumA] || null) : null,
-            feedB: feedNumB ? (numToCode[feedNumB] || null) : null,
+            teamA: srcA.team,
+            teamB: srcB.team,
+            feedA: srcA.feedCode,
+            feedB: srcB.feedCode,
             scoreA: 0,
             scoreB: 0,
             status: 'upcoming'
           });
         });
       });
+
       if (!parsed.length) return alert('Không tìm thấy ô "Trận X" trong file Excel.');
       state.matches = parsed;
       saveState();
       renderAll();
-      alert(`Đã nạp thành công ${parsed.length} trận từ Excel!`);
+      alert(`Đã nạp thành công ${parsed.length} trận theo sơ đồ thi đấu từ file Excel!`);
     } catch (err) {
       alert('Lỗi đọc Excel: ' + err.message);
     }
