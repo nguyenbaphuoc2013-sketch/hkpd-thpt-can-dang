@@ -493,8 +493,8 @@ footer{
 const ADMIN_USER = 'admin';
 const ADMIN_PASS = '123456';
 const SESSION_KEY = 'hkpd_auth_ok_v1';
-const ADMIN_VIS_KEY = 'hkpd_admin_vis_v1';
-const DATA_KEY = 'hkpd_data_v104';
+const ADMIN_VIS_KEY = 'hkpd_admin_vis_v2';
+const DATA_KEY = 'hkpd_data_v105';
 
 const DEFAULT_DATA = {
   meta: {
@@ -525,10 +525,14 @@ const DEFAULT_DATA = {
 function isAdminModeAllowed() {
   const params = new URLSearchParams(window.location.search);
   if (params.get('admin') === '1' || window.location.hash === '#admin') {
-    sessionStorage.setItem(ADMIN_VIS_KEY, '1');
+    try { localStorage.setItem(ADMIN_VIS_KEY, '1'); } catch (e) {}
     return true;
   }
-  return sessionStorage.getItem(ADMIN_VIS_KEY) === '1' || sessionStorage.getItem(SESSION_KEY) === '1';
+  try {
+    return localStorage.getItem(ADMIN_VIS_KEY) === '1' || sessionStorage.getItem(SESSION_KEY) === '1';
+  } catch (e) {
+    return false;
+  }
 }
 
 function applyAdminVisibility() {
@@ -542,7 +546,7 @@ function applyAdminVisibility() {
 
 document.addEventListener('keydown', function(e) {
   if (e.ctrlKey && e.altKey && e.key.toLowerCase() === 'a') {
-    sessionStorage.setItem(ADMIN_VIS_KEY, '1');
+    try { localStorage.setItem(ADMIN_VIS_KEY, '1'); } catch (err) {}
     applyAdminVisibility();
     showTab('admin');
   }
@@ -850,7 +854,7 @@ function doLogin() {
   const err = document.getElementById('login-err');
   if (u === ADMIN_USER && p === ADMIN_PASS) {
     sessionStorage.setItem(SESSION_KEY, '1');
-    sessionStorage.setItem(ADMIN_VIS_KEY, '1');
+    try { localStorage.setItem(ADMIN_VIS_KEY, '1'); } catch (e) {}
     err.textContent = '';
     renderAdminState();
   } else {
@@ -1031,7 +1035,6 @@ function getCellObj(ws, r, c) {
 }
 
 function findNearestCompetitor(ws, rStart, cStart, dir, maxRows) {
-  // Tìm tên VĐV / đội ở cột 1 (cột B trong Excel) gần dòng rStart theo hướng dir (-1 đi lên, +1 đi xuống)
   let r = rStart;
   let steps = 0;
   while (r >= 0 && r <= maxRows && steps < 12) {
@@ -1061,13 +1064,11 @@ function importExcel() {
         const maxR = range.e.r;
         const maxC = range.e.c;
 
-        // Lấy tên môn nếu có ở dòng 2 (index 1), nếu không dùng tên sheet
         const titleRow2 = getCellText(ws, 1, 0);
         const sportName = titleRow2 && /môn/i.test(titleRow2)
           ? titleRow2.replace(/^môn\s*/i, '').trim()
           : sheetName;
 
-        // 1. Tìm tất cả ô "Trận X"
         const matchCells = [];
         for (let r = 0; r <= maxR; r++) {
           for (let c = 0; c <= maxC; c++) {
@@ -1085,9 +1086,6 @@ function importExcel() {
         }
         matchCells.sort((a, b) => a.num - b.num);
 
-        // 2. Nhận diện các khung chữ U nằm nghiêng (mở sang phải)
-        // Một chữ U ở cột uc có đường viền phải (right) từ rTop đến rBot,
-        // đường viền trên (top) ở rTop và đường viền dưới (bottom) ở rBot
         const uBrackets = [];
         for (let uc = 1; uc <= maxC; uc++) {
           let r = 0;
@@ -1108,7 +1106,6 @@ function importExcel() {
               const botR = hasBorderSide(botCell, 'bottom') ? endR : (hasBorderSide(nextBotCell, 'bottom') ? endR + 1 : null);
 
               if (topR !== null && botR !== null && botR > topR) {
-                // Tìm đường ngang đi ra ở cột uc+1 giữa topR và botR
                 let exitR = Math.round((topR + botR) / 2);
                 for (let rr = topR; rr <= botR; rr++) {
                   const nextC = getCellObj(ws, rr, uc + 1);
@@ -1125,13 +1122,11 @@ function importExcel() {
           }
         }
 
-        // Gán mỗi ô "Trận X" với chữ U tương ứng gần nhất
         const numToCode = {};
         const matchWithU = matchCells.map((mc, idx) => {
           const code = `S${sIdx}_M${mc.num}_${idx}`;
           numToCode[mc.num] = code;
 
-          // Tìm chữ U gần vị trí (mc.r, mc.c) nhất
           let bestU = null;
           let bestDist = Infinity;
           uBrackets.forEach(u => {
@@ -1146,7 +1141,6 @@ function importExcel() {
           return { ...mc, code, u: bestU };
         });
 
-        // Xác định vòng đấu dựa theo cột của chữ U hoặc cột của ô Trận
         const uCols = [...new Set(matchWithU.map(x => x.u ? x.u.uc : x.c))].sort((a, b) => a - b);
         const totalRounds = uCols.length;
 
@@ -1158,9 +1152,7 @@ function importExcel() {
           return `Vòng ${idx + 1}`;
         }
 
-        // Tìm nguồn đầu vào cho một nhánh tại dòng rBranch và cột cBranch
         function resolveBranchSource(rBranch, cBranch, currentNum) {
-          // 1) Kiểm tra xem có chữ U nào kết thúc (exitR) gần dòng rBranch ở cột trước đó không
           let feedingMatch = null;
           let minDiff = Infinity;
           matchWithU.forEach(other => {
@@ -1177,7 +1169,6 @@ function importExcel() {
             return { team: '', feedCode: feedingMatch.code };
           }
 
-          // 2) Nếu không nối từ chữ U trước đó, kiểm tra xem có VĐV/đội nối thẳng vào cột này không
           const directTeam = findNearestCompetitor(ws, rBranch, cBranch, rBranch < maxR / 2 ? -1 : 1, maxR);
           if (directTeam) {
             return { team: directTeam, feedCode: null };
@@ -1195,7 +1186,6 @@ function importExcel() {
           let srcB = { team: '', feedCode: null };
 
           if (mc.u) {
-            // Nhánh trên của chữ U ở topR, nhánh dưới của chữ U ở botR
             srcA = resolveBranchSource(mc.u.topR, mc.u.uc, mc.num);
             srcB = resolveBranchSource(mc.u.botR, mc.u.uc, mc.num);
           } else {
