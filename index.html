@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5">
-<title>HKPĐ THPT Cần Đăng • Năm học 2026 - 2027</title>
+<title id="page-title">HKPĐ Trường THPT Cần Đăng • Năm học 2026 - 2027</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
 :root{
@@ -137,16 +137,8 @@ nav button.active{
   padding:4px 10px;
   border-radius:6px;
 }
-h2{
-  margin:0 0 12px;
-  font-size:18px;
-  color:#111827;
-}
-h3{
-  margin:0 0 10px;
-  font-size:16px;
-  color:#111827;
-}
+h2{margin:0 0 12px;font-size:18px;color:#111827}
+h3{margin:0 0 10px;font-size:16px;color:#111827}
 .muted{color:var(--muted);font-size:13px}
 .hidden{display:none!important}
 .grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
@@ -188,7 +180,8 @@ input:focus,select:focus,textarea:focus{
 .btn.ok{background:var(--success)}
 .btn.ok:hover{background:#15803d}
 .btn.warn{background:var(--warn)}
-.btn.danger{background:var(--danger)}
+.btn.danger{background:var(--danger);padding:6px 12px;font-size:12.5px}
+.btn.danger:hover{background:#b91c1c}
 .error-text{
   color:var(--danger);
   font-size:13.5px;
@@ -197,7 +190,7 @@ input:focus,select:focus,textarea:focus{
 }
 .match-row{
   display:grid;
-  grid-template-columns:1fr 90px 1fr;
+  grid-template-columns:1fr 96px 1fr;
   gap:10px;
   align-items:center;
   padding:11px 0;
@@ -220,7 +213,7 @@ input:focus,select:focus,textarea:focus{
 .badge.done{background:#dcfce7;color:#15803d}
 .bracket-wrap{overflow-x:auto;padding:8px 0}
 .bracket{display:flex;gap:24px;min-width:max-content;align-items:flex-start}
-.round-col{min-width:265px;background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:12px}
+.round-col{min-width:268px;background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:12px}
 .round-head{
   text-align:center;
   font-size:12px;
@@ -251,8 +244,23 @@ th{background:#f1f5f9;color:#0f172a;font-weight:700}
 .gallery-item{border:1px solid var(--border);border-radius:10px;overflow:hidden;background:#fff}
 .gallery-item img{width:100%;height:170px;object-fit:cover;display:block;background:#e2e8f0}
 .gallery-cap{padding:10px;font-size:13px;font-weight:600}
-.news-item{border-bottom:1px solid #e2e8f0;padding:12px 0}
-.news-item:last-child{border-bottom:0}
+.list-item-row{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  border-bottom:1px solid #e2e8f0;
+  padding:11px 0;
+}
+.list-item-row:last-child{border-bottom:0}
+.thumb-sm{
+  width:56px;
+  height:42px;
+  object-fit:cover;
+  border-radius:6px;
+  border:1px solid var(--border);
+  flex:0 0 auto;
+}
 .admin-box{border:1px solid #cbd5e1;border-radius:10px;padding:12px;margin-bottom:10px;background:#fafcff}
 footer{
   text-align:center;
@@ -262,7 +270,7 @@ footer{
 }
 @media(max-width:768px){
   .grid-4,.grid-2,.grid-3{grid-template-columns:1fr}
-  .match-row{grid-template-columns:1fr 75px 1fr;gap:6px}
+  .match-row{grid-template-columns:1fr 78px 1fr;gap:6px}
 }
 </style>
 </head>
@@ -271,8 +279,8 @@ footer{
 <header>
   <div class="header-inner">
     <div class="brand">
-      <div class="brand-title">🏆 HKPĐ TRƯỜNG THPT CẦN ĐĂNG</div>
-      <div class="brand-sub">Cổng thông tin trực tuyến • Năm học 2026 - 2027</div>
+      <div class="brand-title" id="hdr-title">🏆 HKPĐ TRƯỜNG THPT CẦN ĐĂNG</div>
+      <div class="brand-sub" id="hdr-sub">Cổng thông tin trực tuyến • Năm học 2026 - 2027</div>
     </div>
     <nav>
       <button onclick="showTab('home')" id="tab-home" class="active">Trang chủ</button>
@@ -291,9 +299,9 @@ footer{
   <!-- TRANG CHỦ -->
   <section id="sec-home">
     <div class="banner-box">
-      <h1>🏆 HỘI KHỎE PHÙ ĐỔNG - TRƯỜNG THPT CẦN ĐĂNG</h1>
+      <h1 id="home-h1">🏆 HỘI KHỎE PHÙ ĐỔNG - TRƯỜNG THPT CẦN ĐĂNG</h1>
       <p>Cập nhật lịch thi đấu, kết quả, sơ đồ vòng đấu và bảng tổng sắp huy chương trực tuyến.</p>
-      <div class="school-tag">🏫 Trường THPT Cần Đăng • Năm học 2026 - 2027</div>
+      <div class="school-tag school-badge-text">🏫 Trường THPT Cần Đăng • Năm học 2026 - 2027</div>
     </div>
     <div class="grid-4">
       <div class="card stat">Tổng số trận<strong id="st-total">0</strong></div>
@@ -312,7 +320,7 @@ footer{
     <div class="banner-box">
       <h1>📅 Lịch thi đấu &amp; Kết quả</h1>
       <p>Tra cứu các trận đấu theo môn và trạng thái.</p>
-      <div class="school-tag">🏫 Trường THPT Cần Đăng • Năm học 2026 - 2027</div>
+      <div class="school-tag school-badge-text">🏫 Trường THPT Cần Đăng • Năm học 2026 - 2027</div>
     </div>
     <div class="card">
       <div class="grid-2">
@@ -339,7 +347,7 @@ footer{
     <div class="banner-box">
       <h1>🌳 Sơ đồ vòng đấu</h1>
       <p>Hiển thị các cặp đấu và tự động đẩy đội thắng vào vòng tiếp theo khi có kết quả.</p>
-      <div class="school-tag">🏫 Trường THPT Cần Đăng • Năm học 2026 - 2027</div>
+      <div class="school-tag school-badge-text">🏫 Trường THPT Cần Đăng • Năm học 2026 - 2027</div>
     </div>
     <div class="card">
       <label for="f-bracket">Chọn môn thi đấu</label>
@@ -353,7 +361,7 @@ footer{
     <div class="banner-box">
       <h1>🔴 Trận đấu đang diễn ra (Live)</h1>
       <p>Danh sách các trận đang được cập nhật tỷ số trực tiếp.</p>
-      <div class="school-tag">🏫 Trường THPT Cần Đăng • Năm học 2026 - 2027</div>
+      <div class="school-tag school-badge-text">🏫 Trường THPT Cần Đăng • Năm học 2026 - 2027</div>
     </div>
     <div id="live-wrap"></div>
   </section>
@@ -363,7 +371,7 @@ footer{
     <div class="banner-box">
       <h1>📸 Hình ảnh hoạt động</h1>
       <p>Khoảnh khắc thi đấu của các vận động viên.</p>
-      <div class="school-tag">🏫 Trường THPT Cần Đăng • Năm học 2026 - 2027</div>
+      <div class="school-tag school-badge-text">🏫 Trường THPT Cần Đăng • Năm học 2026 - 2027</div>
     </div>
     <div class="card">
       <div id="gallery-wrap" class="grid-3"></div>
@@ -375,7 +383,7 @@ footer{
     <div class="banner-box">
       <h1>🏅 Bảng tổng sắp huy chương</h1>
       <p>Xếp hạng theo số huy chương Vàng, Bạc, Đồng.</p>
-      <div class="school-tag">🏫 Trường THPT Cần Đăng • Năm học 2026 - 2027</div>
+      <div class="school-tag school-badge-text">🏫 Trường THPT Cần Đăng • Năm học 2026 - 2027</div>
     </div>
     <div class="card">
       <div id="medal-wrap"></div>
@@ -387,7 +395,7 @@ footer{
     <div class="banner-box">
       <h1>📰 Tin tức &amp; Thông báo HKPĐ</h1>
       <p>Các thông báo mới nhất từ Ban tổ chức.</p>
-      <div class="school-tag">🏫 Trường THPT Cần Đăng • Năm học 2026 - 2027</div>
+      <div class="school-tag school-badge-text">🏫 Trường THPT Cần Đăng • Năm học 2026 - 2027</div>
     </div>
     <div class="card">
       <div id="news-wrap"></div>
@@ -399,7 +407,7 @@ footer{
     <div class="banner-box">
       <h1>⚙ Ban tổ chức</h1>
       <p>Đăng nhập quản trị để cập nhật dữ liệu giải đấu.</p>
-      <div class="school-tag">🏫 Trường THPT Cần Đăng • Năm học 2026 - 2027</div>
+      <div class="school-tag school-badge-text">🏫 Trường THPT Cần Đăng • Năm học 2026 - 2027</div>
     </div>
 
     <div id="login-box" class="card">
@@ -411,6 +419,21 @@ footer{
     </div>
 
     <div id="admin-panel" class="hidden">
+      <div class="card">
+        <h3>🏫 Thiết lập Tên trường &amp; Năm học HKPĐ</h3>
+        <div class="grid-2">
+          <div>
+            <label for="cfg-school">Tên trường</label>
+            <input id="cfg-school" type="text" placeholder="VD: Trường THPT Cần Đăng">
+          </div>
+          <div>
+            <label for="cfg-year">Năm học HKPĐ</label>
+            <input id="cfg-year" type="text" placeholder="VD: Năm học 2026 - 2027">
+          </div>
+        </div>
+        <button class="btn ok" onclick="saveSchoolConfig()">Lưu thông tin trường &amp; năm học</button>
+      </div>
+
       <div class="card">
         <h3>📂 Nhập dữ liệu từ file Excel (.xlsx / .xls)</h3>
         <input type="file" id="excel-input" accept=".xlsx,.xls">
@@ -424,22 +447,35 @@ footer{
       </div>
 
       <div class="card">
-        <h3>🏅 Cập nhật huy chương lớp</h3>
+        <h3>🏅 Cập nhật huy chương thủ công</h3>
         <div class="grid-4">
           <div><label>Lớp / Đơn vị</label><input id="m-cls" placeholder="VD: 12A2"></div>
           <div><label>Vàng</label><input id="m-g" type="number" value="0" min="0"></div>
           <div><label>Bạc</label><input id="m-s" type="number" value="0" min="0"></div>
           <div><label>Đồng</label><input id="m-b" type="number" value="0" min="0"></div>
         </div>
-        <button class="btn ok" onclick="saveMedal()">Lưu huy chương</button>
+        <button class="btn ok" onclick="saveMedal()">Lưu / Cập nhật huy chương</button>
         <div id="admin-medals" style="margin-top:14px"></div>
       </div>
 
       <div class="card">
-        <h3>📰 Đăng thông báo / Tin HKPĐ</h3>
+        <h3>📸 Cập nhật &amp; quản lý hình ảnh</h3>
+        <div class="grid-2">
+          <div><label>Chú thích ảnh</label><input id="g-title" placeholder="VD: Trận chung kết cầu lông đơn nam"></div>
+          <div><label>Link ảnh (URL)</label><input id="g-url" placeholder="https://..."></div>
+        </div>
+        <label for="g-file">Hoặc chọn ảnh từ thiết bị</label>
+        <input type="file" id="g-file" accept="image/*">
+        <button class="btn ok" onclick="addPhoto()">Thêm hình ảnh</button>
+        <div id="admin-gallery" style="margin-top:14px"></div>
+      </div>
+
+      <div class="card">
+        <h3>📰 Đăng &amp; quản lý Tin HKPĐ</h3>
         <input id="n-title" placeholder="Tiêu đề thông báo">
         <textarea id="n-body" rows="2" placeholder="Nội dung thông báo..."></textarea>
-        <button class="btn" onclick="addNews()">Đăng tin</button>
+        <button class="btn" onclick="addNews()">Đăng bài</button>
+        <div id="admin-news" style="margin-top:14px"></div>
       </div>
 
       <div class="card">
@@ -449,36 +485,40 @@ footer{
   </section>
 </main>
 
-<footer>HKPĐ Trường THPT Cần Đăng • Năm học 2026 - 2027 • Dữ liệu cập nhật trực tuyến</footer>
+<footer id="footer-text">HKPĐ Trường THPT Cần Đăng • Năm học 2026 - 2027 • Dữ liệu cập nhật trực tuyến</footer>
 
 <script>
 const ADMIN_USER = 'admin';
 const ADMIN_PASS = '123456';
 const SESSION_KEY = 'hkpd_auth_ok_v1';
-const DATA_KEY = 'hkpd_data_v101';
+const DATA_KEY = 'hkpd_data_v103';
 
 const CLOUD_BIN_ID = '';
 const CLOUD_API_KEY = '';
 
 const DEFAULT_DATA = {
+  meta: {
+    schoolName: 'Trường THPT Cần Đăng',
+    schoolYear: 'Năm học 2026 - 2027'
+  },
   matches: [
-    { code: 'CL_NAM_M1', label: 'Trận 1', sport: 'Cầu lông đơn nam', round: 'Vòng 1', teamA: 'Nguyễn Nhựt Minh 12A3', teamB: 'Võ Hữu Thành 12A2', feedA: null, feedB: null, scoreA: 0, scoreB: 0, status: 'upcoming' },
-    { code: 'CL_NAM_M2', label: 'Trận 2', sport: 'Cầu lông đơn nam', round: 'Vòng 1', teamA: 'Huỳnh Thái Phong 10A7', teamB: 'Phạm Thái Toàn 11A7', feedA: null, feedB: null, scoreA: 0, scoreB: 0, status: 'upcoming' },
-    { code: 'CL_NAM_M3', label: 'Trận 3', sport: 'Cầu lông đơn nam', round: 'Vòng 2', teamA: 'Phạm Minh Phúc 12A4', teamB: 'Thắng Trận 1', feedA: null, feedB: 'CL_NAM_M1', scoreA: 0, scoreB: 0, status: 'upcoming' },
-    { code: 'CL_NAM_M4', label: 'Trận 4', sport: 'Cầu lông đơn nam', round: 'Vòng 2', teamA: 'Trần Hoàng Duy 11A5', teamB: 'Trần Thái Bảo 12A1', feedA: null, feedB: null, scoreA: 0, scoreB: 0, status: 'upcoming' },
-    { code: 'CL_NAM_M5', label: 'Trận 5', sport: 'Cầu lông đơn nam', round: 'Chung kết', teamA: 'Thắng Trận 3', teamB: 'Thắng Trận 4', feedA: 'CL_NAM_M3', feedB: 'CL_NAM_M4', scoreA: 0, scoreB: 0, status: 'upcoming' }
+    { code: 'CL_NAM_M1', num: 1, label: 'Trận 1', sport: 'Cầu lông đơn nam', round: 'Vòng 1', teamA: 'Nguyễn Nhựt Minh 12A3', teamB: 'Võ Hữu Thành 12A2', feedA: null, feedB: null, scoreA: 0, scoreB: 0, status: 'upcoming' },
+    { code: 'CL_NAM_M2', num: 2, label: 'Trận 2', sport: 'Cầu lông đơn nam', round: 'Vòng 1', teamA: 'Huỳnh Thái Phong 10A7', teamB: 'Phạm Thái Toàn 11A7', feedA: null, feedB: null, scoreA: 0, scoreB: 0, status: 'upcoming' },
+    { code: 'CL_NAM_M3', num: 3, label: 'Trận 3', sport: 'Cầu lông đơn nam', round: 'Vòng 2', teamA: 'Phạm Minh Phúc 12A4', teamB: 'Thắng Trận 1', feedA: null, feedB: 'CL_NAM_M1', scoreA: 0, scoreB: 0, status: 'upcoming' },
+    { code: 'CL_NAM_M4', num: 4, label: 'Trận 4', sport: 'Cầu lông đơn nam', round: 'Vòng 2', teamA: 'Trần Hoàng Duy 11A5', teamB: 'Trần Thái Bảo 12A1', feedA: null, feedB: null, scoreA: 0, scoreB: 0, status: 'upcoming' },
+    { code: 'CL_NAM_M5', num: 5, label: 'Trận 5', sport: 'Cầu lông đơn nam', round: 'Chung kết', teamA: 'Thắng Trận 3', teamB: 'Thắng Trận 4', feedA: 'CL_NAM_M3', feedB: 'CL_NAM_M4', scoreA: 0, scoreB: 0, status: 'upcoming' }
   ],
   medals: {
     '12A2': { gold: 1, silver: 0, bronze: 1 },
     '12A4': { gold: 0, silver: 1, bronze: 0 }
   },
   gallery: [
-    { title: 'Khai mạc Hội khỏe Phù Đổng - Trường THPT Cần Đăng', url: 'https://images.unsplash.com/photo-1546519638-68e109498ffc?w=600&auto=format&fit=crop' },
-    { title: 'Thi đấu cầu lông các nội dung đơn và đôi', url: 'https://images.unsplash.com/photo-1626224583764-f87db24ac4ea?w=600&auto=format&fit=crop' },
-    { title: 'Tinh thần thể thao đoàn kết - trung thực', url: 'https://images.unsplash.com/photo-1461896836934-ffe607ba8211?w=600&auto=format&fit=crop' }
+    { id: 1, title: 'Khai mạc Hội khỏe Phù Đổng - Trường THPT Cần Đăng', url: 'https://images.unsplash.com/photo-1546519638-68e109498ffc?w=600&auto=format&fit=crop' },
+    { id: 2, title: 'Thi đấu cầu lông các nội dung đơn và đôi', url: 'https://images.unsplash.com/photo-1626224583764-f87db24ac4ea?w=600&auto=format&fit=crop' },
+    { id: 3, title: 'Tinh thần thể thao đoàn kết - trung thực', url: 'https://images.unsplash.com/photo-1461896836934-ffe607ba8211?w=600&auto=format&fit=crop' }
   ],
   news: [
-    { title: 'Thông báo lịch thi đấu vòng loại các môn cầu lông', date: '30/11/2026', body: 'Các vận động viên Trường THPT Cần Đăng có mặt tại khu vực thi đấu trước giờ khai mạc 15 phút để điểm danh.' }
+    { id: 1, title: 'Thông báo lịch thi đấu vòng loại các môn cầu lông', date: '30/11/2026', body: 'Các vận động viên Trường THPT Cần Đăng có mặt tại khu vực thi đấu trước giờ khai mạc 15 phút để điểm danh.' }
   ]
 };
 
@@ -487,13 +527,29 @@ let state = loadLocal();
 function loadLocal() {
   try {
     const raw = localStorage.getItem(DATA_KEY);
-    if (raw) return JSON.parse(raw);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      return {
+        meta: {
+          schoolName: (parsed.meta && parsed.meta.schoolName) || DEFAULT_DATA.meta.schoolName,
+          schoolYear: (parsed.meta && parsed.meta.schoolYear) || DEFAULT_DATA.meta.schoolYear
+        },
+        matches: Array.isArray(parsed.matches) ? parsed.matches : JSON.parse(JSON.stringify(DEFAULT_DATA.matches)),
+        medals: parsed.medals && typeof parsed.medals === 'object' ? parsed.medals : {},
+        gallery: Array.isArray(parsed.gallery) ? parsed.gallery : [],
+        news: Array.isArray(parsed.news) ? parsed.news : []
+      };
+    }
   } catch (e) {}
   return JSON.parse(JSON.stringify(DEFAULT_DATA));
 }
 
 async function saveState() {
-  localStorage.setItem(DATA_KEY, JSON.stringify(state));
+  try {
+    localStorage.setItem(DATA_KEY, JSON.stringify(state));
+  } catch (e) {
+    alert('Bộ nhớ trình duyệt đầy (thường do ảnh tải lên quá lớn). Hãy dùng link ảnh hoặc ảnh dung lượng nhỏ hơn.');
+  }
   if (CLOUD_BIN_ID && CLOUD_API_KEY) {
     try {
       await fetch(`https://api.jsonbin.io/v3/b/${CLOUD_BIN_ID}`, {
@@ -507,6 +563,30 @@ async function saveState() {
   }
 }
 
+function renderMeta() {
+  const school = state.meta.schoolName || DEFAULT_DATA.meta.schoolName;
+  const year = state.meta.schoolYear || DEFAULT_DATA.meta.schoolYear;
+  document.getElementById('page-title').textContent = `HKPĐ ${school} • ${year}`;
+  document.getElementById('hdr-title').textContent = `🏆 HKPĐ ${school.toUpperCase()}`;
+  document.getElementById('hdr-sub').textContent = `Cổng thông tin trực tuyến • ${year}`;
+  document.getElementById('home-h1').textContent = `🏆 HỘI KHỎE PHÙ ĐỔNG - ${school.toUpperCase()}`;
+  document.querySelectorAll('.school-badge-text').forEach(el => {
+    el.textContent = `🏫 ${school} • ${year}`;
+  });
+  document.getElementById('footer-text').textContent = `HKPĐ ${school} • ${year} • Dữ liệu cập nhật trực tuyến`;
+}
+
+function saveSchoolConfig() {
+  const schoolName = document.getElementById('cfg-school').value.trim();
+  const schoolYear = document.getElementById('cfg-year').value.trim();
+  if (!schoolName || !schoolYear) return alert('Nhập đủ Tên trường và Năm học HKPĐ!');
+  state.meta.schoolName = schoolName;
+  state.meta.schoolYear = schoolYear;
+  saveState();
+  renderMeta();
+  alert('Đã cập nhật Tên trường và Năm học HKPĐ!');
+}
+
 function showTab(tab) {
   document.querySelectorAll('main > section').forEach(s => s.classList.add('hidden'));
   document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
@@ -516,19 +596,22 @@ function showTab(tab) {
 }
 
 function getTeamName(match, side, visited = new Set()) {
-  if (!match || visited.has(match.code)) return side === 'A' ? match.teamA : match.teamB;
+  if (!match) return '';
+  const fallback = side === 'A' ? match.teamA : match.teamB;
+  if (visited.has(match.code)) return fallback;
   visited.add(match.code);
+
   const feedCode = side === 'A' ? match.feedA : match.feedB;
   if (feedCode) {
     const prev = state.matches.find(x => x.code === feedCode);
     if (prev && prev.status === 'done') {
       const pA = getTeamName(prev, 'A', new Set(visited));
       const pB = getTeamName(prev, 'B', new Set(visited));
-      if (Number(prev.scoreA) > Number(prev.scoreB)) return pA;
-      if (Number(prev.scoreB) > Number(prev.scoreA)) return pB;
+      if (Number(prev.scoreA) > Number(prev.scoreB) && pA) return pA;
+      if (Number(prev.scoreB) > Number(prev.scoreA) && pB) return pB;
     }
   }
-  return side === 'A' ? match.teamA : match.teamB;
+  return fallback;
 }
 
 function getWinner(match) {
@@ -541,6 +624,7 @@ function getWinner(match) {
 }
 
 function renderAll() {
+  renderMeta();
   renderHome();
   renderFilters();
   renderSchedule();
@@ -662,7 +746,11 @@ function renderLive() {
 }
 
 function renderGallery() {
-  document.getElementById('gallery-wrap').innerHTML = (state.gallery || []).map(g => `
+  if (!state.gallery.length) {
+    document.getElementById('gallery-wrap').innerHTML = '<p class="muted">Chưa có hình ảnh nào.</p>';
+    return;
+  }
+  document.getElementById('gallery-wrap').innerHTML = state.gallery.map(g => `
     <div class="gallery-item">
       <img src="${esc(g.url)}" alt="${esc(g.title)}" onerror="this.style.display='none'">
       <div class="gallery-cap">${esc(g.title)}</div>
@@ -692,7 +780,11 @@ function renderMedals() {
 }
 
 function renderNews() {
-  document.getElementById('news-wrap').innerHTML = (state.news || []).map(n => `
+  if (!state.news.length) {
+    document.getElementById('news-wrap').innerHTML = '<p class="muted">Chưa có bài viết hoặc thông báo nào.</p>';
+    return;
+  }
+  document.getElementById('news-wrap').innerHTML = state.news.map(n => `
     <div class="news-item">
       <strong>${esc(n.title)}</strong> <span class="muted">(${esc(n.date || '')})</span>
       <p class="muted" style="margin:6px 0 0">${esc(n.body)}</p>
@@ -724,6 +816,11 @@ function renderAdminState() {
   document.getElementById('admin-panel').classList.toggle('hidden', !ok);
   if (!ok) return;
 
+  const cfgSchool = document.getElementById('cfg-school');
+  const cfgYear = document.getElementById('cfg-year');
+  if (document.activeElement !== cfgSchool) cfgSchool.value = state.meta.schoolName || '';
+  if (document.activeElement !== cfgYear) cfgYear.value = state.meta.schoolYear || '';
+
   document.getElementById('admin-matches').innerHTML = state.matches.map(m => `
     <div class="admin-box">
       <div style="font-weight:700;color:var(--primary);margin-bottom:6px">${esc(m.sport)} • ${esc(m.label)} (${esc(m.round)})</div>
@@ -742,6 +839,30 @@ function renderAdminState() {
   `).join('');
 
   document.getElementById('admin-medals').innerHTML = buildMedalTableHtml(true);
+
+  document.getElementById('admin-gallery').innerHTML = state.gallery.length
+    ? state.gallery.map(g => `
+      <div class="list-item-row">
+        <div style="display:flex;align-items:center;gap:10px;min-width:0">
+          <img class="thumb-sm" src="${esc(g.url)}" alt="${esc(g.title)}" onerror="this.style.display='none'">
+          <span style="font-size:13px;font-weight:600;word-break:break-word">${esc(g.title)}</span>
+        </div>
+        <button class="btn danger" onclick="delPhoto(${g.id})">Xóa</button>
+      </div>
+    `).join('')
+    : '<p class="muted">Chưa có hình ảnh nào.</p>';
+
+  document.getElementById('admin-news').innerHTML = state.news.length
+    ? state.news.map(n => `
+      <div class="list-item-row">
+        <div style="min-width:0">
+          <strong style="font-size:13.5px">${esc(n.title)}</strong>
+          <div class="muted">${esc(n.date || '')}</div>
+        </div>
+        <button class="btn danger" onclick="delNews(${n.id})">Xóa</button>
+      </div>
+    `).join('')
+    : '<p class="muted">Chưa có bài viết nào.</p>';
 }
 
 function saveMatchScore(code) {
@@ -768,7 +889,39 @@ function saveMedal() {
 }
 
 function delMedal(cls) {
+  if (!confirm(`Xóa huy chương của lớp ${cls}?`)) return;
   delete state.medals[cls];
+  saveState();
+  renderAll();
+}
+
+function addPhoto() {
+  const title = document.getElementById('g-title').value.trim() || 'Hình ảnh HKPĐ';
+  const urlInput = document.getElementById('g-url').value.trim();
+  const fileInput = document.getElementById('g-file');
+
+  const pushPhoto = (imgSrc) => {
+    state.gallery.unshift({ id: Date.now() + Math.floor(Math.random() * 1000), title, url: imgSrc });
+    document.getElementById('g-title').value = '';
+    document.getElementById('g-url').value = '';
+    fileInput.value = '';
+    saveState();
+    renderAll();
+  };
+
+  if (fileInput.files && fileInput.files[0]) {
+    const reader = new FileReader();
+    reader.onload = e => pushPhoto(e.target.result);
+    reader.readAsDataURL(fileInput.files[0]);
+    return;
+  }
+  if (!urlInput) return alert('Nhập link ảnh hoặc chọn file ảnh!');
+  pushPhoto(urlInput);
+}
+
+function delPhoto(id) {
+  if (!confirm('Xóa hình ảnh này?')) return;
+  state.gallery = state.gallery.filter(g => g.id !== id);
   saveState();
   renderAll();
 }
@@ -777,18 +930,37 @@ function addNews() {
   const title = document.getElementById('n-title').value.trim();
   const body = document.getElementById('n-body').value.trim();
   if (!title || !body) return alert('Nhập đủ tiêu đề và nội dung!');
-  state.news.unshift({ title, body, date: new Date().toLocaleDateString('vi-VN') });
+  state.news.unshift({
+    id: Date.now() + Math.floor(Math.random() * 1000),
+    title,
+    body,
+    date: new Date().toLocaleDateString('vi-VN')
+  });
   document.getElementById('n-title').value = '';
   document.getElementById('n-body').value = '';
   saveState();
   renderAll();
 }
 
+function delNews(id) {
+  if (!confirm('Xóa bài viết này?')) return;
+  state.news = state.news.filter(n => n.id !== id);
+  saveState();
+  renderAll();
+}
+
 function resetDemoData() {
+  if (!confirm('Khôi phục dữ liệu mẫu ban đầu?')) return;
   state = JSON.parse(JSON.stringify(DEFAULT_DATA));
   saveState();
   renderAll();
   alert('Đã khôi phục dữ liệu mẫu.');
+}
+
+function parseMatchFeedNumber(text) {
+  if (!text) return null;
+  const m = String(text).trim().match(/thắng\s*trận\s*(\d+)/i);
+  return m ? parseInt(m[1], 10) : null;
 }
 
 function importExcel() {
@@ -811,23 +983,35 @@ function importExcel() {
           });
         });
         found.sort((a, b) => a.num - b.num);
+
+        const numToCode = {};
+        found.forEach((f, idx) => {
+          numToCode[f.num] = `S${sIdx}_M${f.num}_${idx}`;
+        });
+
         found.forEach((f, idx) => {
           const prevCell = (matrix[f.r - 1] && (matrix[f.r - 1][1] ?? matrix[f.r - 1][0])) || '';
           const nextCell = (matrix[f.r + 1] && (matrix[f.r + 1][1] ?? matrix[f.r + 1][0])) || '';
           const pStr = String(prevCell).trim();
           const nStr = String(nextCell).trim();
-          const teamA = (!/trận/i.test(pStr) && pStr.length >= 2) ? pStr : `Đội thắng nhánh ${idx * 2 + 1}`;
-          const teamB = (!/trận/i.test(nStr) && nStr.length >= 2) ? nStr : `Đội thắng nhánh ${idx * 2 + 2}`;
+
+          const feedNumA = parseMatchFeedNumber(pStr);
+          const feedNumB = parseMatchFeedNumber(nStr);
+
+          const teamA = (!/trận/i.test(pStr) && pStr.length >= 2) ? pStr : (feedNumA ? `Thắng Trận ${feedNumA}` : `Nhánh A - Trận ${f.num}`);
+          const teamB = (!/trận/i.test(nStr) && nStr.length >= 2) ? nStr : (feedNumB ? `Thắng Trận ${feedNumB}` : `Nhánh B - Trận ${f.num}`);
+
           const round = f.c <= 1 ? 'Vòng 1' : (f.c <= 3 ? 'Vòng 2' : (idx === found.length - 1 ? 'Chung kết' : 'Vòng trong'));
           parsed.push({
-            code: `S${sIdx}_M${f.num}_${idx}`,
+            code: numToCode[f.num],
+            num: f.num,
             label: `Trận ${f.num}`,
             sport: sheetName,
             round,
             teamA,
             teamB,
-            feedA: null,
-            feedB: null,
+            feedA: feedNumA ? (numToCode[feedNumA] || null) : null,
+            feedB: feedNumB ? (numToCode[feedNumB] || null) : null,
             scoreA: 0,
             scoreB: 0,
             status: 'upcoming'
