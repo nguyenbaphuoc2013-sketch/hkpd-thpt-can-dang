@@ -212,6 +212,21 @@ input:focus,select:focus,textarea:focus{
 }
 .badge.live{background:#fee2e2;color:#b91c1c}
 .badge.done{background:#dcfce7;color:#15803d}
+.sheet-snap-wrap{
+  margin-top:12px;
+  overflow-x:auto;
+  border:1px solid var(--border);
+  border-radius:10px;
+  background:#fff;
+  padding:10px;
+}
+.sheet-snap-img{
+  max-width:100%;
+  height:auto;
+  display:block;
+  margin:0 auto;
+  border-radius:6px;
+}
 .bracket-wrap{overflow-x:auto;padding:8px 0}
 .bracket{display:flex;gap:24px;min-width:max-content;align-items:flex-start}
 .round-col{min-width:270px;background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:12px}
@@ -349,12 +364,13 @@ footer{
   <section id="sec-bracket" class="hidden">
     <div class="banner-box">
       <h1>🌳 Sơ đồ vòng đấu</h1>
-      <p>Hiển thị các cặp đấu theo sơ đồ nhánh và tự động điền tên đội thắng vòng ngoài vào vòng tiếp theo.</p>
+      <p>Hiển thị ảnh chụp nguyên bản từng sheet từ file Excel và sơ đồ cặp đấu từng vòng.</p>
       <div class="school-tag school-badge-text">🏫 Trường THPT Cần Đăng • Năm học 2026 - 2027</div>
     </div>
     <div class="card">
       <label for="f-bracket">Chọn môn thi đấu</label>
       <select id="f-bracket" onchange="renderBracket()"></select>
+      <div id="sheet-snapshot-wrap"></div>
       <div id="bracket-wrap" class="bracket-wrap"></div>
     </div>
   </section>
@@ -440,10 +456,10 @@ footer{
       </div>
 
       <div class="card">
-        <h3>📂 Nhập sơ đồ thi đấu từ file Excel (.xlsx / .xls)</h3>
-        <p class="muted">Tự động nhận diện các nhánh chữ U, thứ tự trận và liên kết đội thắng vào vòng sau.</p>
+        <h3>📂 Nhập sơ đồ &amp; chụp ảnh nguyên bản từng sheet từ Excel (.xlsx / .xls)</h3>
+        <p class="muted">Khi úp file, hệ thống vẽ lại nguyên bản từng sheet (đường viền chữ U, ô gộp, tên VĐV/đôi, số trận) và gửi ảnh vào mục Vòng đấu.</p>
         <input type="file" id="excel-input" accept=".xlsx,.xls">
-        <button type="button" class="btn ok" onclick="importExcel()">Nạp file Excel</button>
+        <button type="button" class="btn ok" onclick="importExcel()">Nạp file &amp; chụp ảnh từng sheet</button>
         <button type="button" class="btn warn" onclick="resetDemoData()">Khôi phục dữ liệu mẫu</button>
       </div>
 
@@ -497,7 +513,7 @@ footer{
 const ADMIN_USER = 'admin';
 const ADMIN_PASS = '123456';
 const SESSION_KEY = 'hkpd_auth_ok_v1';
-const DATA_KEY = 'hkpd_data_v108';
+const DATA_KEY = 'hkpd_data_v109';
 
 const TABS = ['home', 'schedule', 'bracket', 'live', 'gallery', 'medals', 'news', 'admin'];
 let currentTab = 'home';
@@ -507,10 +523,11 @@ const DEFAULT_DATA = {
     schoolName: 'Trường THPT Cần Đăng',
     schoolYear: 'Năm học 2026 - 2027'
   },
+  sheetImages: {},
   matches: [
     { code: 'CL_NAM_M1', num: 1, label: 'Trận 1', sport: 'Cầu lông đơn nam', round: 'Vòng 1', teamA: 'Nguyễn Nhựt Minh 12A3', teamB: 'Võ Hữu Thành 12A2', feedA: null, feedB: null, scoreA: 0, scoreB: 0, status: 'upcoming' },
-    { code: 'CL_NAM_M2', num: 2, label: 'Trận 2', sport: 'Cầu lông đơn nam', round: 'Vòng 1', teamA: 'Huỳnh Thái Phong 10A7', teamB: 'Phạm Thái Toàn 11A7', feedA: null, feedB: null, scoreA: 0, scoreB: 0, status: 'upcoming' },
-    { code: 'CL_NAM_M3', num: 3, label: 'Trận 3', sport: 'Cầu lông đơn nam', round: 'Vòng 2', teamA: 'Phạm Minh Phúc 12A4', teamB: '', feedA: null, feedB: 'CL_NAM_M1', scoreA: 0, scoreB: 0, status: 'upcoming' },
+    { code: 'CL_NAM_M2', num: 2, label: 'Trận 2', sport: 'Cầu lông đơn nam', round: 'Vòng 1', teamA: 'Huỳnh Thái Phong 10a7', teamB: 'Phạm Thái Toàn 11A7', feedA: null, feedB: null, scoreA: 0, scoreB: 0, status: 'upcoming' },
+    { code: 'CL_NAM_M3', num: 3, label: 'Trận 3', sport: 'Cầu lông đơn nam', round: 'Vòng 2', teamA: '', teamB: 'Phạm Minh Phúc 12A4', feedA: 'CL_NAM_M1', feedB: null, scoreA: 0, scoreB: 0, status: 'upcoming' },
     { code: 'CL_NAM_M4', num: 4, label: 'Trận 4', sport: 'Cầu lông đơn nam', round: 'Vòng 2', teamA: 'Trần Hoàng Duy 11A5', teamB: 'Trần Thái Bảo 12A1', feedA: null, feedB: null, scoreA: 0, scoreB: 0, status: 'upcoming' },
     { code: 'CL_NAM_M5', num: 5, label: 'Trận 5', sport: 'Cầu lông đơn nam', round: 'Chung kết', teamA: '', teamB: '', feedA: 'CL_NAM_M3', feedB: 'CL_NAM_M4', scoreA: 0, scoreB: 0, status: 'upcoming' }
   ],
@@ -540,6 +557,7 @@ function loadLocal() {
           schoolName: (parsed.meta && parsed.meta.schoolName) || DEFAULT_DATA.meta.schoolName,
           schoolYear: (parsed.meta && parsed.meta.schoolYear) || DEFAULT_DATA.meta.schoolYear
         },
+        sheetImages: parsed.sheetImages && typeof parsed.sheetImages === 'object' ? parsed.sheetImages : {},
         matches: Array.isArray(parsed.matches) ? parsed.matches : JSON.parse(JSON.stringify(DEFAULT_DATA.matches)),
         medals: parsed.medals && typeof parsed.medals === 'object' ? parsed.medals : {},
         gallery: Array.isArray(parsed.gallery) ? parsed.gallery : [],
@@ -554,7 +572,7 @@ function saveState() {
   try {
     localStorage.setItem(DATA_KEY, JSON.stringify(state));
   } catch (e) {
-    alert('Bộ nhớ trình duyệt đầy (thường do ảnh tải lên quá lớn). Hãy dùng link ảnh hoặc ảnh dung lượng nhỏ hơn.');
+    alert('Bộ nhớ trình duyệt đầy do ảnh chụp sheet nhiều hoặc lớn. Dữ liệu vẫn hiển thị trên phiên hiện tại.');
   }
 }
 
@@ -688,7 +706,10 @@ function renderHome() {
 }
 
 function renderFilters() {
-  const sports = [...new Set(state.matches.map(m => m.sport))];
+  const sports = [...new Set([
+    ...state.matches.map(m => m.sport),
+    ...Object.keys(state.sheetImages || {})
+  ])];
   const fSport = document.getElementById('f-sport');
   const curSport = fSport.value;
   fSport.innerHTML = '<option value="">Tất cả các môn</option>' + sports.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join('');
@@ -735,9 +756,22 @@ function renderSchedule() {
 
 function renderBracket() {
   const sp = document.getElementById('f-bracket').value;
+  const snap = state.sheetImages && state.sheetImages[sp];
+  const snapEl = document.getElementById('sheet-snapshot-wrap');
+
+  if (snap) {
+    snapEl.innerHTML = `
+      <div class="sheet-snap-wrap">
+        <div style="font-weight:700;color:var(--primary);margin-bottom:8px">🖼️ Ảnh chụp nguyên bản sheet: ${esc(snap.sheetName || sp)}</div>
+        <img class="sheet-snap-img" src="${snap.dataUrl}" alt="${esc(sp)}">
+      </div>`;
+  } else {
+    snapEl.innerHTML = '<p class="muted" style="margin-top:8px">Chưa có ảnh chụp sheet cho môn này. Hãy vào <strong>⚙ Quản trị</strong> để nạp file Excel.</p>';
+  }
+
   const items = getSortedMatches().filter(m => m.sport === sp);
   if (!items.length) {
-    document.getElementById('bracket-wrap').innerHTML = '<p class="muted">Chưa có sơ đồ vòng đấu.</p>';
+    document.getElementById('bracket-wrap').innerHTML = '';
     return;
   }
   const rounds = {};
@@ -746,7 +780,7 @@ function renderBracket() {
     if (!rounds[r]) rounds[r] = [];
     rounds[r].push(m);
   });
-  let html = '<div class="bracket">';
+  let html = '<div class="bracket" style="margin-top:14px">';
   for (const [rName, arr] of Object.entries(rounds)) {
     html += `<div class="round-col"><div class="round-head">${esc(rName)}</div>`;
     arr.forEach(m => {
@@ -1021,13 +1055,167 @@ function getCellObj(ws, r, c) {
   return ws[addr] || null;
 }
 
+function getCellFillColor(cell) {
+  if (!cell || !cell.s || !cell.s.fgColor) return null;
+  const fg = cell.s.fgColor;
+  if (fg.rgb && String(fg.rgb).length >= 6) {
+    const hex = String(fg.rgb).slice(-6);
+    if (hex.toUpperCase() !== '000000' && hex.toUpperCase() !== 'FFFFFF') {
+      return '#' + hex;
+    }
+  }
+  return null;
+}
+
+/* Chụp ảnh nguyên bản từng sheet ra DataURL qua Canvas */
+function captureSheetOriginalImage(ws, sheetName) {
+  const ref = ws['!ref'] || 'A1:I20';
+  const range = XLSX.utils.decode_range(ref);
+  const startR = range.s.r;
+  const endR = Math.min(range.e.r, startR + 120);
+  const startC = range.s.c;
+  const endC = Math.min(range.e.c, startC + 16);
+
+  const rowCount = endR - startR + 1;
+  const colCount = endC - startC + 1;
+
+  const colWidths = [];
+  for (let c = 0; c < colCount; c++) {
+    const absC = startC + c;
+    const wch = (ws['!cols'] && ws['!cols'][absC] && ws['!cols'][absC].wch) || (absC === 1 ? 30 : 14);
+    colWidths.push(Math.max(85, Math.min(260, Math.round(wch * 7.5))));
+  }
+
+  const rowHeights = [];
+  for (let r = 0; r < rowCount; r++) {
+    const absR = startR + r;
+    const hpt = (ws['!rows'] && ws['!rows'][absR] && ws['!rows'][absR].hpt) || 21;
+    rowHeights.push(Math.max(24, Math.min(54, Math.round(hpt * 1.25))));
+  }
+
+  const pad = 16;
+  const totalW = colWidths.reduce((a, b) => a + b, 0) + pad * 2;
+  const totalH = rowHeights.reduce((a, b) => a + b, 0) + pad * 2;
+
+  const canvas = document.createElement('canvas');
+  canvas.width = totalW;
+  canvas.height = totalH;
+  const ctx = canvas.getContext('2d');
+
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, totalW, totalH);
+
+  const colX = [pad];
+  for (let c = 0; c < colCount; c++) colX.push(colX[c] + colWidths[c]);
+
+  const rowY = [pad];
+  for (let r = 0; r < rowCount; r++) rowY.push(rowY[r] + rowHeights[r]);
+
+  // Vẽ nền ô và viền ô nguyên bản
+  for (let r = 0; r < rowCount; r++) {
+    const absR = startR + r;
+    for (let c = 0; c < colCount; c++) {
+      const absC = startC + c;
+      const cell = getCellObj(ws, absR, absC);
+      const x = colX[c], y = rowY[r], w = colWidths[c], h = rowHeights[r];
+
+      const bg = getCellFillColor(cell);
+      if (bg) {
+        ctx.fillStyle = bg;
+        ctx.fillRect(x, y, w, h);
+      }
+
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 1;
+
+      if (hasBorderSide(cell, 'top')) {
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + w, y); ctx.stroke();
+      }
+      if (hasBorderSide(cell, 'bottom')) {
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(x, y + h); ctx.lineTo(x + w, y + h); ctx.stroke();
+      }
+      if (hasBorderSide(cell, 'left')) {
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + h); ctx.stroke();
+      }
+      if (hasBorderSide(cell, 'right')) {
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(x + w, y); ctx.lineTo(x + w, y + h); ctx.stroke();
+      }
+    }
+  }
+
+  // Xử lý ô gộp (merged cells)
+  const merges = ws['!merges'] || [];
+  const covered = new Set();
+  merges.forEach(m => {
+    for (let r = m.s.r; r <= m.e.r; r++) {
+      for (let c = m.s.c; c <= m.e.c; c++) {
+        if (r !== m.s.r || c !== m.s.c) covered.add(`${r},${c}`);
+      }
+    }
+  });
+
+  // Vẽ chữ trong từng ô
+  ctx.textBaseline = 'middle';
+  for (let r = 0; r < rowCount; r++) {
+    const absR = startR + r;
+    for (let c = 0; c < colCount; c++) {
+      const absC = startC + c;
+      if (covered.has(`${absR},${absC}`)) continue;
+
+      const txt = getCellText(ws, absR, absC);
+      if (!txt) continue;
+
+      let spanW = colWidths[c];
+      let spanH = rowHeights[r];
+      const mg = merges.find(m => m.s.r === absR && m.s.c === absC);
+      if (mg) {
+        spanW = 0;
+        for (let cc = mg.s.c; cc <= Math.min(endC, mg.e.c); cc++) {
+          spanW += colWidths[cc - startC] || 100;
+        }
+        spanH = 0;
+        for (let rr = mg.s.r; rr <= Math.min(endR, mg.e.r); rr++) {
+          spanH += rowHeights[rr - startR] || 26;
+        }
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(colX[c] + 1, rowY[r] + 1, spanW - 2, spanH - 2);
+      }
+
+      const isMatch = /trận\s*\d+/i.test(txt);
+      const isTitle = absR <= 2;
+      const isChamp = /(chung\s*kết|tranh\s*hạng|hạng\s*(i|ii|iii))/i.test(txt);
+
+      ctx.font = isTitle
+        ? 'bold 14px Arial, sans-serif'
+        : (isMatch || isChamp ? 'bold 12px Arial, sans-serif' : '12px Arial, sans-serif');
+      ctx.fillStyle = isMatch ? '#065fd4' : (isChamp ? '#b45309' : '#0f172a');
+
+      const tx = colX[c] + 6;
+      const ty = rowY[r] + spanH / 2;
+      ctx.fillText(txt, tx, ty, Math.max(20, spanW - 12));
+    }
+  }
+
+  return {
+    sheetName,
+    dataUrl: canvas.toDataURL('image/png')
+  };
+}
+
 function isNonCompetitorText(txt) {
   if (!txt) return true;
   return /^(trận\s*\d+|chung\s*kết|tranh\s*hạng\s*\d*|hạng\s*(i|ii|iii)|bảng\s*thi\s*đấu|môn\s+)/i.test(txt.trim());
 }
 
 function findUnusedCompetitor(ws, rStart, maxRows, usedCompetitors) {
-  // Tìm tên VĐV/đội ở cột B (cột 1) gần dòng rStart nhất và chưa bị trùng
   let bestRow = -1;
   let bestDist = Infinity;
   for (let r = 0; r <= maxRows; r++) {
@@ -1057,6 +1245,7 @@ function importExcel() {
     try {
       const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array', cellStyles: true });
       const parsed = [];
+      const newSheetImages = {};
 
       wb.SheetNames.forEach((sheetName, sIdx) => {
         const ws = wb.Sheets[sheetName];
@@ -1069,6 +1258,9 @@ function importExcel() {
         const sportName = titleRow2 && /môn/i.test(titleRow2)
           ? titleRow2.replace(/^môn\s*/i, '').trim()
           : sheetName;
+
+        // Chụp ảnh nguyên bản sheet và lưu theo tên môn
+        newSheetImages[sportName] = captureSheetOriginalImage(ws, sheetName);
 
         const matchCells = [];
         for (let r = 0; r <= maxR; r++) {
@@ -1195,7 +1387,6 @@ function importExcel() {
             srcB = resolveBranchSource(mc.r + 1, mc.c, mc.num);
           }
 
-          // Đảm bảo hai bên của cùng một trận không bao giờ mang cùng một tên đối thủ
           if (srcA.team && srcB.team && srcA.team.trim().toLowerCase() === srcB.team.trim().toLowerCase()) {
             srcB.team = '';
           }
@@ -1217,11 +1408,11 @@ function importExcel() {
         });
       });
 
-      if (!parsed.length) return alert('Không tìm thấy ô "Trận X" trong file Excel.');
-      state.matches = parsed;
+      state.sheetImages = newSheetImages;
+      if (parsed.length) state.matches = parsed;
       saveState();
       renderContentData();
-      alert(`Đã nạp thành công ${parsed.length} trận theo sơ đồ thi đấu từ file Excel!`);
+      alert(`Đã chụp ảnh nguyên bản ${Object.keys(newSheetImages).length} sheet và cập nhật vào mục Vòng đấu!`);
     } catch (err) {
       alert('Lỗi đọc Excel: ' + err.message);
     }
